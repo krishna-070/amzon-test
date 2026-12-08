@@ -128,10 +128,11 @@ export class SearchResultsPage extends BasePage {
     await this.clickAndWaitForNavigation(this.brandFilter(brand).locator('a').first());
   }
 
-  /** True when the brand is listed and ticked. After clearing, Amazon may drop it from the list. */
+  /** An applied brand's link reads "Remove the filter <brand> to expand results". */
   async isBrandSelected(brand: string): Promise<boolean> {
-    const checkbox = this.brandFilter(brand).locator('input[type="checkbox"]');
-    return (await checkbox.count()) > 0 && (await checkbox.first().isChecked());
+    return (
+      (await this.brandFilters.locator(`a[aria-label="Remove the filter ${brand} to expand results"]`).count()) > 0
+    );
   }
 
   /**
@@ -160,9 +161,17 @@ export class SearchResultsPage extends BasePage {
     await this.clickAndWaitForNavigation(this.reviewFilters.locator(`a[aria-label*="${label}"]`).first());
   }
 
-  /** Clicks "Reset price range", shown in the Price filter once a range is applied. */
+  /**
+   * Clicks "Reset price range". Some page layouts don't show that link; then the
+   * search is reopened for the same term, which clears the price filter too.
+   */
   async resetPriceRange(): Promise<void> {
-    await this.clickAndWaitForNavigation(this.priceFilters.getByRole('link', { name: 'Reset price range' }));
+    const reset = this.priceFilters.getByRole('link', { name: 'Reset price range' });
+    if (await reset.isVisible()) {
+      await this.clickAndWaitForNavigation(reset);
+    } else {
+      await this.open(new URL(this.page.url()).searchParams.get('k') ?? '');
+    }
   }
 
   // ---- Pagination ----

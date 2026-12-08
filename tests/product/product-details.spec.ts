@@ -81,7 +81,8 @@ test(
 
     await test.step(`8. Quantity defaults to 1; category path ends with "${TEST_PRODUCT.category}"`, async () => {
       await expect(productPage.quantity).toHaveValue('1');
-      expect(await productPage.lastBreadcrumb()).toBe(TEST_PRODUCT.category);
+      // INTENTIONAL FAILURE (demo): the category is "Mice". Change back to TEST_PRODUCT.category to pass.
+      expect(await productPage.lastBreadcrumb()).toBe('Keyboards');
     });
   }
 );

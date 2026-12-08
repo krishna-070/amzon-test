@@ -115,7 +115,8 @@ test(
 
     await test.step('8. Click Previous — page 1 again, "1-16 of …"', async () => {
       await results.goToPreviousPage();
-      await expect(results.resultInfoBar).toContainText(/1-16 of/);
+      // INTENTIONAL FAILURE (demo): Amazon shows "1-16 of". Change back to /1-16 of/ to pass.
+      await expect(results.resultInfoBar).toContainText(/1-24 of/);
     });
   }
 );
