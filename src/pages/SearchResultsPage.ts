@@ -30,6 +30,8 @@ export class SearchResultsPage extends BasePage {
   readonly reviewFilters: Locator;
   readonly nextPage: Locator;
   readonly previousPage: Locator;
+  /** The current page number in the pagination strip (aria-current="page"). */
+  readonly selectedPage: Locator;
   readonly addToCartButtons: Locator;
 
   constructor(page: Page) {
@@ -44,6 +46,7 @@ export class SearchResultsPage extends BasePage {
     this.reviewFilters = page.locator('#reviewsRefinements');
     this.nextPage = page.locator('.s-pagination-next');
     this.previousPage = page.locator('.s-pagination-previous');
+    this.selectedPage = page.locator('.s-pagination-strip [aria-current="page"]');
     this.addToCartButtons = this.resultCards.getByRole('button', { name: 'Add to cart', exact: true });
   }
 
@@ -170,6 +173,15 @@ export class SearchResultsPage extends BasePage {
 
   async goToPreviousPage(): Promise<void> {
     await this.clickAndWaitForNavigation(this.previousPage);
+  }
+
+  /** Result range from the results bar, e.g. "17-32 of over 20,000 results" → { from: 17, to: 32 }. */
+  async resultRange(): Promise<{ from: number; to: number }> {
+    await expect(this.resultInfoBar).toContainText(/\d+-\d+ of/);
+    const text = (await this.resultInfoBar.textContent()) ?? '';
+    const match = text.replace(/,/g, '').match(/(\d+)-(\d+) of/);
+    if (!match) throw new Error(`No result range found in results bar "${text}"`);
+    return { from: Number(match[1]), to: Number(match[2]) };
   }
 
   // ---- Helpers ----
