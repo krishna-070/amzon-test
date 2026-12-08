@@ -72,7 +72,9 @@ export class SearchResultsPage extends BasePage {
           price: price && !Number.isNaN(price) ? price : null,
           rating: rating && !Number.isNaN(rating) ? rating : null,
           sponsored: !!card.querySelector('.puis-sponsored-label-text') || /\bSponsored\b/.test(card.textContent ?? ''),
-          hasAddToCart: [...card.querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Add to cart'),
+          hasAddToCart: [...card.querySelectorAll('button')].some(
+            (b) => (b.getAttribute('aria-label') || b.textContent || '').trim() === 'Add to cart'
+          ),
         };
       })
     );
@@ -80,6 +82,22 @@ export class SearchResultsPage extends BasePage {
 
   async getOrganicCards(): Promise<ResultCard[]> {
     return (await this.getCards()).filter((c) => !c.sponsored);
+  }
+
+  /** First non-sponsored card that shows an "Add to cart" button. */
+  firstOrganicCardWithAddToCart(): Locator {
+    return this.resultCards
+      .filter({ hasNot: this.page.locator('.puis-sponsored-label-text') })
+      .filter({ has: this.page.getByRole('button', { name: 'Add to cart', exact: true }) })
+      .first();
+  }
+
+  /** The non-sponsored card for a product (the same ASIN can also appear as an ad). */
+  organicCard(asin: string): Locator {
+    return this.resultCards
+      .and(this.page.locator(`[data-asin="${asin}"]`))
+      .filter({ hasNot: this.page.locator('.puis-sponsored-label-text') })
+      .first();
   }
 
   // ---- Sorting ----

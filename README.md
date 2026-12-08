@@ -41,16 +41,22 @@ videos and traces are kept for failed tests in `test-results/`.
 ```
 ├── src/
 │   ├── config/env.ts            # environment settings
-│   ├── components/Header.ts     # shared header: search bar, cart count, location
+│   ├── components/              # shared parts: Header, LocationDialog
 │   ├── pages/                   # page objects (all extend BasePage)
 │   │   ├── BasePage.ts          # navigation + captcha detection
 │   │   ├── HomePage.ts
-│   │   └── SearchResultsPage.ts # result cards, sort, filters, paging
+│   │   ├── SearchResultsPage.ts # result cards, sort, filters, paging
+│   │   ├── ProductPage.ts
+│   │   ├── AddedToCartPage.ts   # confirmation after Add to cart
+│   │   └── CartPage.ts
 │   ├── fixtures/index.ts        # page-object fixtures; tests import test/expect from here
 │   ├── data/                    # stable test data (terms, labels, messages)
 │   └── utils/                   # pure helpers (price parsing, sort checks)
 ├── tests/
-│   └── search/                  # one spec per SDET360 test case
+│   ├── search/                  # one spec per SDET360 test case
+│   ├── product/
+│   ├── cart/
+│   └── location/
 ├── docs/WRITING_TESTS.md        # rules for adding new tests
 ├── .github/workflows/           # CI: type-check + tests, report as artifact
 └── playwright.config.ts
@@ -58,11 +64,15 @@ videos and traces are kept for failed tests in `test-results/`.
 
 ## Automated test cases
 
-| SDET360 | Jira  | Spec                                  | Test                                                              |
-| ------- | ----- | ------------------------------------- | ----------------------------------------------------------------- |
-| AMZTC-1 | AMZ-2 | `tests/search/product-search.spec.ts` | Guest product search with suggestions and no-results handling     |
-| AMZTC-2 | AMZ-3 | `tests/search/sort-results.spec.ts`   | Sort search results by price, rating and keep sort across pages   |
-| AMZTC-3 | AMZ-4 | `tests/search/filter-results.spec.ts` | Filter results by brand, price and rating, and move between pages |
+| SDET360 | Jira  | Spec                                       | Test                                                                   |
+| ------- | ----- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| AMZTC-1 | AMZ-2 | `tests/search/product-search.spec.ts`      | Guest product search with suggestions and no-results handling          |
+| AMZTC-2 | AMZ-3 | `tests/search/sort-results.spec.ts`        | Sort search results by price, rating and keep sort across pages        |
+| AMZTC-3 | AMZ-4 | `tests/search/filter-results.spec.ts`      | Filter results by brand, price and rating, and move between pages      |
+| AMZTC-4 | AMZ-5 | `tests/product/product-details.spec.ts`    | Product details page shows correct price, discount and key information |
+| AMZTC-5 | AMZ-6 | `tests/cart/add-to-cart.spec.ts`           | Guest adds a product to the cart and the subtotal is correct           |
+| AMZTC-6 | AMZ-7 | `tests/cart/manage-cart.spec.ts`           | Cart quantity update recalculates subtotal; delete and save for later  |
+| AMZTC-8 | AMZ-9 | `tests/location/delivery-location.spec.ts` | Set delivery location with a valid and an invalid pincode              |
 
 ## Adding a test
 

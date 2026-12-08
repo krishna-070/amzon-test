@@ -26,5 +26,9 @@ export abstract class BasePage {
       'Amazon showed a captcha page ("Enter the characters you see below"). ' +
         'This is bot protection, not an app bug. Re-run later or from another network.'
     ).toHaveCount(0);
+    await expect(
+      this.page.getByText("It's rush hour and traffic is piling up on that page"),
+      'Amazon showed its "Oops! It\'s rush hour" throttling page. This is rate limiting, not an app bug. Re-run later.'
+    ).toHaveCount(0);
   }
 }
