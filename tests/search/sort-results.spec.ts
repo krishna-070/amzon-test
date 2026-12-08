@@ -17,6 +17,9 @@ test(
 
     await test.step(`1. Open results for "${SEARCH_DATA.term}"`, async () => {
       await results.open(SEARCH_DATA.term);
+      await expect(page).toHaveTitle(`Amazon.in : ${SEARCH_DATA.term}`);
+      await expect(results.resultInfoBar).toContainText(`results for "${SEARCH_DATA.term}"`);
+      await expect(results.resultCards.first()).toBeVisible();
     });
 
     await test.step('2. "Sort by:" shows Featured and lists all 6 options in order', async () => {

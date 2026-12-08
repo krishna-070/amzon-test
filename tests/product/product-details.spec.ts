@@ -9,11 +9,14 @@ const normalize = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 test(
   'Product details page shows correct price, discount and key information',
   { tag: ['@AMZTC-4', '@AMZ-5', '@regression', '@product'] },
-  async ({ context, searchResultsPage: results, productPage }) => {
+  async ({ page, context, searchResultsPage: results, productPage }) => {
     let card = { asin: '', title: '', price: 0 };
 
     await test.step(`1. Open results for "${SEARCH_DATA.term}"`, async () => {
       await results.open(SEARCH_DATA.term);
+      await expect(page).toHaveTitle(`Amazon.in : ${SEARCH_DATA.term}`);
+      await expect(results.resultInfoBar).toContainText(`results for "${SEARCH_DATA.term}"`);
+      await expect(results.resultCards.first()).toBeVisible();
     });
 
     let newTab: ProductPage;

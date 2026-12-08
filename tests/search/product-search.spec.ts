@@ -26,6 +26,8 @@ test(
       await header.typeSearchTerm(term);
       // Fails if, after the full term is typed, any suggestion does not start with it.
       const suggestions = await header.waitForSuggestionsFor(term);
+      expect(suggestions.length, 'number of suggestions').toBeGreaterThan(0);
+      for (const s of suggestions) expect(s.toLowerCase(), 'suggestion').toMatch(new RegExp(`^${term}`));
       firstSuggestion = suggestions[0];
     });
 
