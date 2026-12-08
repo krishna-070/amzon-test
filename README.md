@@ -33,7 +33,7 @@ npm run report                           # open the last HTML report
 | `BROWSER_CHANNEL` | (bundled Chromium)      | `msedge` or `chrome` to use an installed browser               |
 | `START_MAXIMIZED` | `true`                  | `false` = fixed window of `VIEWPORT_WIDTH` × `VIEWPORT_HEIGHT` |
 
-Reports: `reports/html` (HTML), `reports/junit/results.xml` (JUnit, for CI). Screenshots,
+Reports: `reports/playwright-report` (HTML), `reports/custom-report/index.html` (single-page report) and `reports/allure-results` (Allure, one result per test). Screenshots,
 videos and traces are kept for failed tests in `test-results/`.
 
 ## Project structure

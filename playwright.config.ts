@@ -15,10 +15,13 @@ export default defineConfig({
   // Live data (ads, stock, prices) makes the odd run flaky; retry once on CI only.
   retries: isCI ? 1 : 0,
   forbidOnly: isCI,
+  // Same reporters and output paths as the Daily Feast (demoframework) repo, so the
+  // WinAction runner can read per-test results the same way for both repos.
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'reports/html', open: 'never' }],
-    ['junit', { outputFile: 'reports/junit/results.xml' }],
+    ['./src/reporters/SinglePageReporter.ts', { outputFile: 'reports/custom-report/index.html' }],
+    ['html', { outputFolder: 'reports/playwright-report', open: 'never' }],
+    ['allure-playwright', { resultsDir: 'reports/allure-results' }],
   ],
   use: {
     baseURL: env.baseUrl,
