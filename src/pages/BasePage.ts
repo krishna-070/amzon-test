@@ -1,0 +1,30 @@
+import { expect, Page } from '@playwright/test';
+import { Header } from '@components/Header';
+
+/** Common behaviour for all Amazon pages. Every page object extends this. */
+export abstract class BasePage {
+  readonly header: Header;
+
+  constructor(protected readonly page: Page) {
+    this.header = new Header(page);
+  }
+
+  /** Opens a path relative to BASE_URL and fails clearly if Amazon blocks the run. */
+  protected async goto(path: string): Promise<void> {
+    await this.page.goto(path, { waitUntil: 'domcontentloaded' });
+    await this.assertNotBlocked();
+  }
+
+  /**
+   * Amazon sometimes answers automated browsers with a captcha page. Fail with a
+   * readable message instead of a confusing "element not found" later on.
+   */
+  async assertNotBlocked(): Promise<void> {
+    const captcha = this.page.locator('form[action*="validateCaptcha"]');
+    await expect(
+      captcha,
+      'Amazon showed a captcha page ("Enter the characters you see below"). ' +
+        'This is bot protection, not an app bug. Re-run later or from another network.'
+    ).toHaveCount(0);
+  }
+}
