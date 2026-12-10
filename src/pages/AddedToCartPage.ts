@@ -9,6 +9,10 @@ export class AddedToCartPage extends BasePage {
   readonly proceedToBuy: Locator;
   readonly goToCart: Locator;
   readonly freeDeliveryHint: Locator;
+  /** Variant of the added item, e.g. "Style Name: Dongle". */
+  readonly variations: Locator;
+  /** Guest-only "For best experience sign in to your account" message. */
+  readonly signInMessage: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -20,6 +24,8 @@ export class AddedToCartPage extends BasePage {
       .locator('#sw-atc-fst-container')
       .getByText(/Add items worth/)
       .first();
+    this.variations = page.locator('#sw-all-product-variations');
+    this.signInMessage = page.locator('#sw-atc-buy-box-sign-in-message');
   }
 
   async subtotalValue(): Promise<number> {

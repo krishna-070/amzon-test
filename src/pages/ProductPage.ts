@@ -13,6 +13,10 @@ export class ProductPage extends BasePage {
   readonly delivery: Locator;
   readonly availability: Locator;
   readonly quantity: Locator;
+  /** Visible value of Amazon's custom quantity dropdown, e.g. "1". */
+  readonly selectedQuantity: Locator;
+  /** Selected variant line(s), e.g. "Style Name: Dongle". Absent for products without variants. */
+  readonly selectedVariant: Locator;
   readonly addToCartButton: Locator;
   readonly buyNowButton: Locator;
   readonly aboutThisItem: Locator;
@@ -30,6 +34,8 @@ export class ProductPage extends BasePage {
     this.delivery = page.locator('#mir-layout-DELIVERY_BLOCK').first();
     this.availability = page.locator('#availability').first();
     this.quantity = page.locator('#quantity').first();
+    this.selectedQuantity = page.locator('#selectQuantity .a-dropdown-prompt').first();
+    this.selectedVariant = page.locator('[id^="inline-twister-dim-title-"]');
     this.addToCartButton = page.locator('#add-to-cart-button').first();
     this.buyNowButton = page.locator('#buy-now-button').first();
     this.aboutThisItem = page.getByRole('heading', { name: 'About this item' }).first();
