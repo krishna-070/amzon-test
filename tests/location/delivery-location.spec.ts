@@ -13,13 +13,13 @@ test(
     const { dialog: texts } = LOCATION_DATA;
     let startLocation = '';
 
-    await test.step('1. Open amazon.in — a delivery location is shown in the header', async () => {
+    await test.step(`1. Open amazon.in. Expected: a delivery location is shown at the top left of the header`, async () => {
       await homePage.open();
       await expect(header.deliveryLocation).toBeVisible();
       startLocation = (await header.deliveryLocation.innerText()).trim();
     });
 
-    await test.step('2. Click the location — "Choose your location" dialog with text, pincode field, Apply', async () => {
+    await test.step(`2. Click the delivery location. Expected: the "Choose your location" window opens with a pincode box and an "Apply" button`, async () => {
       await dialog.open();
       await expect(dialog.dialog).toContainText(texts.title);
       await expect(dialog.dialog).toContainText(texts.text);
@@ -28,13 +28,13 @@ test(
       await expect(dialog.applyButton).toBeVisible();
     });
 
-    await test.step('3. Click "Close" — dialog closes, location unchanged', async () => {
+    await test.step(`3. Click "Close". Expected: the window closes and the location does not change`, async () => {
       await dialog.closeButton.click();
       await expect(dialog.pincodeInput).toBeHidden();
       await expect(header.deliveryLocation).toHaveText(startLocation);
     });
 
-    await test.step(`4. Apply "${LOCATION_DATA.invalidPincode}" — "${LOCATION_DATA.messages.invalidPincode}", dialog stays open`, async () => {
+    await test.step(`4. Open the window again, enter the invalid pincode ${LOCATION_DATA.invalidPincode} and click "Apply". Expected: "${LOCATION_DATA.messages.invalidPincode}" is shown and the location does not change`, async () => {
       await dialog.open();
       await dialog.applyPincode(LOCATION_DATA.invalidPincode);
       await expect(dialog.error).toHaveText(LOCATION_DATA.messages.invalidPincode);
@@ -42,24 +42,24 @@ test(
       await expect(header.deliveryLocation).toHaveText(startLocation);
     });
 
-    await test.step(`5. Apply "${LOCATION_DATA.validPincode}" — dialog closes, header shows "Deliver to ${LOCATION_DATA.validLocation}"`, async () => {
+    await test.step(`5. Enter the pincode ${LOCATION_DATA.validPincode} and click "Apply". Expected: the window closes and the header shows "Deliver to ${LOCATION_DATA.validLocation}"`, async () => {
       await dialog.applyPincode(LOCATION_DATA.validPincode);
       await expect(header.deliveryLocation).toContainText('Deliver to', { timeout: 20_000 });
       await expect(header.deliveryLocation).toContainText(LOCATION_DATA.validLocation);
       await expect(dialog.pincodeInput).toBeHidden();
     });
 
-    await test.step(`6. Search "${SEARCH_DATA.term}" — header still shows ${LOCATION_DATA.validLocation}`, async () => {
+    await test.step(`6. Search for "${SEARCH_DATA.term}". Expected: the header still shows "${LOCATION_DATA.validLocation}"`, async () => {
       await header.search(SEARCH_DATA.term);
       await expect(header.deliveryLocation).toContainText(LOCATION_DATA.validLocation);
     });
 
-    await test.step('7. Reload — header still shows the new location', async () => {
+    await test.step(`7. Reload the page. Expected: the header still shows "${LOCATION_DATA.validLocation}"`, async () => {
       await page.reload();
       await expect(header.deliveryLocation).toContainText(LOCATION_DATA.validLocation);
     });
 
-    await test.step('8. Open a product page — a delivery line is shown', async () => {
+    await test.step(`8. Open a product page. Expected: delivery information is shown`, async () => {
       await productPage.open(TEST_PRODUCT.path);
       await expect(productPage.delivery).toBeVisible();
     });

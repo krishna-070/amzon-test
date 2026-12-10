@@ -21,9 +21,23 @@ export abstract class BasePage {
    */
   async assertNotBlocked(): Promise<void> {
     const captcha = this.page.locator('form[action*="validateCaptcha"]');
+    // Wait until either the normal Amazon header or a block page is on screen, so the
+    // checks below don't run on a page that is still loading.
+    await this.page
+      .locator('#navbar')
+      .or(captcha)
+      .or(this.page.getByText("It's rush hour and traffic is piling up on that page"))
+      .first()
+      .waitFor({ timeout: 30_000 })
+      .catch(() => {});
     await expect(
       captcha,
-      'Amazon showed a captcha page ("Enter the characters you see below"). ' +
+      'Amazon showed a bot-check page (a captcha or a "Continue shopping" button) instead of the site. ' +
+        'This is bot protection, not an app bug. Re-run later or from another network.'
+    ).toHaveCount(0);
+    await expect(
+      this.page.getByText('Click the button below to continue shopping'),
+      'Amazon showed its "Continue shopping" bot-check page instead of the site. ' +
         'This is bot protection, not an app bug. Re-run later or from another network.'
     ).toHaveCount(0);
     await expect(

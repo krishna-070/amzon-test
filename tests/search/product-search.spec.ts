@@ -9,20 +9,20 @@ test(
     const { header } = homePage;
     const term = SEARCH_DATA.term;
 
-    await test.step('1. Open amazon.in as a guest — "Hello, sign in" and cart shows 0', async () => {
+    await test.step(`1. Open amazon.in without signing in. Expected: the header shows "Hello, sign in" and the cart count is 0`, async () => {
       await homePage.open();
       await expect(header.accountGreeting).toHaveText(SEARCH_DATA.guestGreeting);
       await expect(header.cartCount).toHaveText('0');
     });
 
-    await test.step('2. Search bar — placeholder, "All Categories" and search button', async () => {
+    await test.step(`2. Look at the search bar. Expected: it shows "Search Amazon.in", the category is "All Categories" and the search button is visible`, async () => {
       await expect(header.searchInput).toHaveAttribute('placeholder', SEARCH_DATA.placeholder);
       expect(await header.selectedCategory()).toBe(SEARCH_DATA.defaultCategory);
       await expect(header.searchButton).toBeVisible();
     });
 
     let firstSuggestion = '';
-    await test.step(`3. Type "${term}" — every suggestion starts with "${term}"`, async () => {
+    await test.step(`3. Type "${term}" in the search box. Expected: a suggestion list appears and every suggestion starts with "${term}"`, async () => {
       await header.typeSearchTerm(term);
       // Fails if, after the full term is typed, any suggestion does not start with it.
       const suggestions = await header.waitForSuggestionsFor(term);
@@ -31,21 +31,21 @@ test(
       firstSuggestion = suggestions[0];
     });
 
-    await test.step('4. Click the first suggestion — results open for that suggestion', async () => {
+    await test.step(`4. Click the first suggestion. Expected: the results page opens for that suggestion`, async () => {
       await header.suggestions.first().click();
       await page.waitForURL((url) => url.pathname === '/s' && url.searchParams.get('k') === firstSuggestion);
       await searchResultsPage.waitForResults();
       await expect(header.searchInput).toHaveValue(firstSuggestion);
     });
 
-    await test.step(`5. Search "${term}" with Enter — title and results bar match the term`, async () => {
+    await test.step(`5. Search for "${term}" by pressing Enter. Expected: the page title and the results line show "${term}"`, async () => {
       await header.search(term);
       await expect(page).toHaveTitle(`Amazon.in : ${term}`);
       await searchResultsPage.waitForResults();
       await expect(searchResultsPage.resultInfoBar).toContainText(`results for "${term}"`);
     });
 
-    await test.step('6. Result cards show title, ₹ price, rating and Add to cart', async () => {
+    await test.step(`6. Check the result cards. Expected: each shows a product name, shown prices are in ₹, shown ratings are out of 5, and an "Add to cart" button is visible`, async () => {
       const cards = await searchResultsPage.getCards();
       expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
@@ -59,7 +59,7 @@ test(
       await expect(searchResultsPage.addToCartButtons.first()).toBeVisible();
     });
 
-    await test.step(`7. Most non-sponsored titles contain "${SEARCH_DATA.titleKeyword}"`, async () => {
+    await test.step(`7. Check the product names, ignoring ads. Expected: at least 80% of them contain the word "${SEARCH_DATA.titleKeyword}"`, async () => {
       const organic = await searchResultsPage.getOrganicCards();
       expect(organic.length).toBeGreaterThan(0);
       const relevant = organic.filter((c) => c.title.toLowerCase().includes(SEARCH_DATA.titleKeyword));
@@ -68,7 +68,7 @@ test(
       );
     });
 
-    await test.step(`8. Search "${SEARCH_DATA.noResultsTerm}" — no real results; "No results" message when shown`, async () => {
+    await test.step(`8. Search for the made-up word "${SEARCH_DATA.noResultsTerm}". Expected: no matching products are listed (only ads may appear)`, async () => {
       await header.search(SEARCH_DATA.noResultsTerm);
       await searchResultsPage.assertNotBlocked();
       // Always true: no non-sponsored result matches a nonsense term.

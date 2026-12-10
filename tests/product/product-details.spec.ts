@@ -12,7 +12,7 @@ test(
   async ({ page, context, searchResultsPage: results, productPage }) => {
     let card = { asin: '', title: '', price: 0 };
 
-    await test.step(`1. Open results for "${SEARCH_DATA.term}"`, async () => {
+    await test.step(`1. Search for "${SEARCH_DATA.term}". Expected: the results page opens with products`, async () => {
       await results.open(SEARCH_DATA.term);
       await expect(page).toHaveTitle(`Amazon.in : ${SEARCH_DATA.term}`);
       await expect(results.resultInfoBar).toContainText(`results for "${SEARCH_DATA.term}"`);
@@ -20,7 +20,7 @@ test(
     });
 
     let newTab: ProductPage;
-    await test.step('2. Note the first non-sponsored result and click its title — opens in a new tab', async () => {
+    await test.step(`2. Click the name of the first product that is not an ad. Expected: the product page opens in a new browser tab`, async () => {
       const first = (await results.getOrganicCards()).find((c) => c.price !== null);
       expect(first, 'a non-sponsored result with a price').toBeDefined();
       card = { asin: first!.asin, title: first!.title, price: first!.price! };
@@ -33,19 +33,19 @@ test(
       await newTab.assertNotBlocked();
     });
 
-    await test.step('3. New tab — product title and selling price match the result card', async () => {
+    await test.step(`3. Compare the new tab with the search result. Expected: the product name and price are the same as on the result card`, async () => {
       await expect(newTab.title).toBeVisible();
       const title = normalize(await newTab.titleText());
       expect(title, 'product title').toContain(normalize(card.title).slice(0, 40));
       expect(await newTab.sellingPriceValue(), 'selling price').toBe(card.price);
     });
 
-    await test.step(`4. Open the test product "${TEST_PRODUCT.title}"`, async () => {
+    await test.step(`4. Open the test product page "${TEST_PRODUCT.title}". Expected: the page shows this product name`, async () => {
       await productPage.open(TEST_PRODUCT.path);
       await expect(productPage.title).toHaveText(TEST_PRODUCT.title);
     });
 
-    await test.step('5. Page shows title, rating, prices, discount, delivery, stock, quantity, buttons, About this item', async () => {
+    await test.step(`5. Check the product page. Expected: it shows the name, rating, price, M.R.P., discount, delivery, stock status, quantity, "Add to cart", "Buy Now" and "About this item"`, async () => {
       for (const element of [
         productPage.title,
         productPage.rating,
@@ -67,19 +67,19 @@ test(
 
     let price = 0;
     let mrp = 0;
-    await test.step('6. Selling price is lower than or equal to the M.R.P.', async () => {
+    await test.step(`6. Compare the price with the M.R.P. Expected: the price is not higher than the M.R.P.`, async () => {
       price = await productPage.sellingPriceValue();
       mrp = await productPage.mrpValue();
       expect(price).toBeLessThanOrEqual(mrp);
     });
 
-    await test.step('7. Discount % = (M.R.P. − price) ÷ M.R.P. × 100, within ±1%', async () => {
+    await test.step(`7. Work out the discount from the price and the M.R.P. Expected: it matches the discount % shown on the page (within 1%)`, async () => {
       const expected = Math.round(((mrp - price) / mrp) * 100);
       const shown = await productPage.discountPercent();
       expect(Math.abs(shown - expected), `shown ${shown}% vs calculated ${expected}%`).toBeLessThanOrEqual(1);
     });
 
-    await test.step(`8. Quantity defaults to 1; category path ends with "${TEST_PRODUCT.category}"`, async () => {
+    await test.step(`8. Check the quantity and the category path above the title. Expected: quantity is 1 and the path ends with "${TEST_PRODUCT.category}"`, async () => {
       await expect(productPage.quantity).toHaveValue('1');
       // INTENTIONAL FAILURE (demo): the category is "Mice". Change back to TEST_PRODUCT.category to pass.
       expect(await productPage.lastBreadcrumb()).toBe('Keyboards');
